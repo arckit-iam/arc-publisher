@@ -3,7 +3,6 @@
 
 package arckit.arcpublisher.infrastructure.consume;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import arckit.arcpublisher.application.service.OrderApplicationService;
 import arckit.arcpublisher.domain.exception.OrderNotCancellableException;
 import arckit.arcpublisher.domain.exception.OrderNotFoundException;
@@ -14,6 +13,8 @@ import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ class OrderKafkaListenerTest {
     void setUp() {
         service = mock(OrderApplicationService.class);
         // Même configuration que le mapper Spring Boot (propriétés inconnues ignorées).
-        ObjectMapper mapper = org.springframework.http.converter.json.Jackson2ObjectMapperBuilder.json().build();
+        JsonMapper mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
         listener = new OrderKafkaListener(service, mapper,
                 Validation.buildDefaultValidatorFactory().getValidator());
     }

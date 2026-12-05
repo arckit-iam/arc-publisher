@@ -3,8 +3,6 @@
 
 package arckit.arcpublisher.infrastructure.consume;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import arckit.arcpublisher.application.service.OrderApplicationService;
 import arckit.arcpublisher.domain.exception.OrderNotCancellableException;
 import arckit.arcpublisher.domain.exception.OrderNotFoundException;
@@ -16,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -79,7 +79,7 @@ public class OrderKafkaListener {
     private OrderMessage parse(String payload) {
         try {
             return objectMapper.readValue(payload, OrderMessage.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new InvalidOrderMessageException("Unreadable order message: " + e.getOriginalMessage(), e);
         }
     }

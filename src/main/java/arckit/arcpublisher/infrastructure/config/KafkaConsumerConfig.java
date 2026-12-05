@@ -7,7 +7,7 @@ import arckit.arcpublisher.infrastructure.consume.InvalidOrderMessageException;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
@@ -29,7 +29,7 @@ public class KafkaConsumerConfig {
     @Bean
     public CommonErrorHandler ordersErrorHandler(KafkaProperties kafkaProperties) {
         DefaultKafkaProducerFactory<String, String> deadLetterFactory = new DefaultKafkaProducerFactory<>(
-                kafkaProperties.buildProducerProperties(null), new StringSerializer(), new StringSerializer());
+                kafkaProperties.buildProducerProperties(), new StringSerializer(), new StringSerializer());
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
                 new KafkaTemplate<>(deadLetterFactory),
                 (record, ex) -> new TopicPartition(record.topic() + ".DLT", -1));
